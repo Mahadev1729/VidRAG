@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 5s     # Scrape metrics every 5 seconds
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: 'vidrag-fastapi'
+    metrics_path: '/metrics'
+    static_configs:
+      # 'host.docker.internal' lets the Docker container reach your host Windows machine
+      - targets: ['host.docker.internal:8000']

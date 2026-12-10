@@ -10,7 +10,7 @@ import os
 import sys
 import threading
 from pathlib import Path
-
+from prometheus_fastapi_instrumentator import Instrumentator
 # Ensure backend root is always in sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -69,7 +69,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
+# ── Prometheus Instrumentation ──────────────────────────────────────────────
+Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
 def _warmup_resources():
     """Pre-warm database connection and embedding model in background thread."""
@@ -428,7 +429,7 @@ for s_dir in STATIC_DIRS:
 
         @app.get("/{full_path:path}", include_in_schema=False)
         async def serve_spa(full_path: str):
-            if full_path.startswith("api"):
+            if full_path.startswith("api") or full_path == "metrics":
                 raise HTTPException(status_code=404, detail="API route not found")
             target = s_dir / full_path
             if target.is_file():

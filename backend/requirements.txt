@@ -13,3 +13,4 @@ langchain-text-splitters>=0.2.0
 fastembed>=0.8.0
 yt-dlp[default]>=2024.4.9
 openai-whisper>=20231117
+prometheus-fastapi-instrumentator>=7.0.0
