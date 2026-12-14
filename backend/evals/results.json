@@ -1,0 +1,68 @@
+{
+  "total_cases": 4,
+  "passed_cases": 4,
+  "avg_faithfulness": 1.0,
+  "threshold": 0.8,
+  "results": [
+    {
+      "video_id": "sample_vidrag_demo",
+      "question": "How does VidRAG transcribe videos when YouTube captions are unavailable?",
+      "should_refuse": false,
+      "refused": false,
+      "refusal_match": true,
+      "passed": true,
+      "answer": "**Direct answer:**  \nWhen YouTube captions aren\u2019t available, VidRAG downloads the video\u2019s audio with **yt\u2011dlp** and then transcribes it using **Groq Cloud Whisper (whisper\u2011large\u2011v3\u2011turbo)**.\n\n**Step\u2011by\u2011step process**\n\n- **Audio extraction:**  \n  - VidRAG invokes **yt\u2011dlp** to download the video\u2019s audio track.\n\n- **Transcription:**  \n  - The extracted audio is sent to **Groq Cloud Whisper**, specifically the **whisper\u2011large\u2011v3\u2011turbo** model, which generates the transcript.",
+      "mean_distance": 0.3855,
+      "faithfulness": 1.0,
+      "total_claims": 2,
+      "supported_claims": 2,
+      "unsupported_claims": [],
+      "reason": "All extracted claims are directly supported by the retrieved context."
+    },
+    {
+      "video_id": "sample_vidrag_demo",
+      "question": "What embedding model and vector dimension does VidRAG use?",
+      "should_refuse": false,
+      "refused": false,
+      "refusal_match": true,
+      "passed": true,
+      "answer": "**Direct Answer:** VidRAG uses the **all\u2011MiniLM\u2011L6\u2011v2** embedding model (via FastEmbed ONNX) and generates **384\u2011dimensional** vectors.  \n\n**Details**\n\n- **Embedding model:** `all-MiniLM-L6-v2` (run locally on CPU with FastEmbed ONNX).  \n- **Vector dimension:** **384** dimensions per embedding vector.",
+      "mean_distance": 0.4709,
+      "faithfulness": 1.0,
+      "total_claims": 2,
+      "supported_claims": 2,
+      "unsupported_claims": [],
+      "reason": "Both claims are explicitly stated in the retrieved context."
+    },
+    {
+      "video_id": "sample_vidrag_demo",
+      "question": "What chunk size and overlap does the transcript splitter use?",
+      "should_refuse": false,
+      "refused": false,
+      "refusal_match": true,
+      "passed": true,
+      "answer": "**Answer:** The transcript splitter uses a **chunk size of 1,000 characters** with an **overlap of 200 characters**.  \n\n**Details**\n\n- **Splitter:** LangChain's `RecursiveCharacterTextSplitter`  \n- **Chunk size:** **1000 characters**  \n- **Overlap:** **200 characters** (ensuring context continuity between chunks)",
+      "mean_distance": 0.5852,
+      "faithfulness": 1.0,
+      "total_claims": 3,
+      "supported_claims": 3,
+      "unsupported_claims": [],
+      "reason": "All claims are directly supported by the retrieved context."
+    },
+    {
+      "video_id": "sample_vidrag_demo",
+      "question": "How much does VidRAG charge per month for a Pro subscription?",
+      "should_refuse": true,
+      "refused": true,
+      "refusal_match": true,
+      "passed": true,
+      "answer": "**I couldn't find information about that in the video transcript.**",
+      "mean_distance": 0.7233,
+      "faithfulness": 1.0,
+      "total_claims": 0,
+      "supported_claims": 0,
+      "unsupported_claims": [],
+      "reason": "Model correctly refused / stated information was missing."
+    }
+  ]
+}

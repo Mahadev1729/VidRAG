@@ -1,0 +1,24 @@
+[
+  {
+    "video_id": "sample_vidrag_demo",
+    "transcript": "VidRAG is a YouTube AI chatbot built with FastAPI on the backend and React with Vite on the frontend. For transcript ingestion, VidRAG first uses the YouTube Transcript API to fetch captions in one to two seconds. If captions are unavailable, it falls back to yt-dlp for audio download and Groq Cloud Whisper using whisper-large-v3-turbo for transcription. Transcripts are split using LangChain's RecursiveCharacterTextSplitter with a default chunk size of 1000 characters and 200 characters overlap. Embeddings are generated locally on CPU using FastEmbed ONNX with the all-MiniLM-L6-v2 model producing 384-dimensional vectors. The vectors are stored in TiDB Cloud Serverless and queried with cosine distance. Answers are generated using Groq LPU inference with llama-3.3-70b-versatile at temperature 0.2.",
+    "questions": [
+      {
+        "question": "How does VidRAG transcribe videos when YouTube captions are unavailable?",
+        "should_refuse": false
+      },
+      {
+        "question": "What embedding model and vector dimension does VidRAG use?",
+        "should_refuse": false
+      },
+      {
+        "question": "What chunk size and overlap does the transcript splitter use?",
+        "should_refuse": false
+      },
+      {
+        "question": "How much does VidRAG charge per month for a Pro subscription?",
+        "should_refuse": true
+      }
+    ]
+  }
+]
