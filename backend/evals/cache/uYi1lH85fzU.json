@@ -1,0 +1,824 @@
+[
+  {
+    "text": "In all the rag pipeline diagrams you",
+    "start": 0.0,
+    "duration": 5.6,
+    "end": 5.6
+  },
+  {
+    "text": "would see out there, they'd say take the",
+    "start": 2.4,
+    "duration": 6.4,
+    "end": 8.8
+  },
+  {
+    "text": "user's query, embed it, search that",
+    "start": 5.6,
+    "duration": 5.88,
+    "end": 11.48
+  },
+  {
+    "text": "embedding in the vector database, send",
+    "start": 8.8,
+    "duration": 5.92,
+    "end": 14.72
+  },
+  {
+    "text": "the retrieved context to the LLM, and",
+    "start": 11.48,
+    "duration": 6.04,
+    "end": 17.52
+  },
+  {
+    "text": "LLM generates the final answer.",
+    "start": 14.72,
+    "duration": 5.72,
+    "end": 20.44
+  },
+  {
+    "text": "Easy-peasy, right? But, that is a",
+    "start": 17.52,
+    "duration": 4.64,
+    "end": 22.16
+  },
+  {
+    "text": "tutorial diagram.",
+    "start": 20.44,
+    "duration": 4.4,
+    "end": 24.840000000000003
+  },
+  {
+    "text": "The actual production systems are more",
+    "start": 22.16,
+    "duration": 3.88,
+    "end": 26.04
+  },
+  {
+    "text": "than that.",
+    "start": 24.84,
+    "duration": 3.28,
+    "end": 28.12
+  },
+  {
+    "text": "They have to be able to handle",
+    "start": 26.04,
+    "duration": 5.04,
+    "end": 31.08
+  },
+  {
+    "text": "real-world scenarios. World where you",
+    "start": 28.12,
+    "duration": 5.6,
+    "end": 33.72
+  },
+  {
+    "text": "cannot control what your user is asking,",
+    "start": 31.08,
+    "duration": 4.76,
+    "end": 35.839999999999996
+  },
+  {
+    "text": "how your user is asking, spelling",
+    "start": 33.72,
+    "duration": 5.28,
+    "end": 39.0
+  },
+  {
+    "text": "mistakes, incomplete query, short query,",
+    "start": 35.84,
+    "duration": 6.28,
+    "end": 42.120000000000005
+  },
+  {
+    "text": "vague query, and many more things your",
+    "start": 39.0,
+    "duration": 5.64,
+    "end": 44.64
+  },
+  {
+    "text": "rag system has to be able to handle.",
+    "start": 42.12,
+    "duration": 4.4,
+    "end": 46.519999999999996
+  },
+  {
+    "text": "Now, in the last video, we discussed",
+    "start": 44.64,
+    "duration": 4.24,
+    "end": 48.88
+  },
+  {
+    "text": "about how to transform these user",
+    "start": 46.52,
+    "duration": 5.44,
+    "end": 51.96
+  },
+  {
+    "text": "queries so our retrieval gets better,",
+    "start": 48.88,
+    "duration": 5.48,
+    "end": 54.36
+  },
+  {
+    "text": "and so does the accuracy of our AI",
+    "start": 51.96,
+    "duration": 4.68,
+    "end": 56.64
+  },
+  {
+    "text": "system. We discussed different ways of",
+    "start": 54.36,
+    "duration": 5.12,
+    "end": 59.48
+  },
+  {
+    "text": "query expansion, and hide was one of",
+    "start": 56.64,
+    "duration": 5.4,
+    "end": 62.04
+  },
+  {
+    "text": "them that I touched briefly. This is a",
+    "start": 59.48,
+    "duration": 5.92,
+    "end": 65.39999999999999
+  },
+  {
+    "text": "more detailed video on what hide is, how",
+    "start": 62.04,
+    "duration": 6.56,
+    "end": 68.6
+  },
+  {
+    "text": "it works, the trade-offs, and how it can",
+    "start": 65.4,
+    "duration": 5.16,
+    "end": 70.56
+  },
+  {
+    "text": "contribute to better accuracy of our",
+    "start": 68.6,
+    "duration": 4.92,
+    "end": 73.52
+  },
+  {
+    "text": "pipeline. Suppose a user searches",
+    "start": 70.56,
+    "duration": 5.8,
+    "end": 76.36
+  },
+  {
+    "text": "battery draining fast. Now, according to",
+    "start": 73.52,
+    "duration": 5.64,
+    "end": 79.16
+  },
+  {
+    "text": "the rag diagrams, this query gets",
+    "start": 76.36,
+    "duration": 5.56,
+    "end": 81.92
+  },
+  {
+    "text": "converted into an embedding, then",
+    "start": 79.16,
+    "duration": 4.76,
+    "end": 83.92
+  },
+  {
+    "text": "searches the database.",
+    "start": 81.92,
+    "duration": 4.12,
+    "end": 86.04
+  },
+  {
+    "text": "Suppose your database does have a",
+    "start": 83.92,
+    "duration": 4.44,
+    "end": 88.36
+  },
+  {
+    "text": "document called battery optimization",
+    "start": 86.04,
+    "duration": 5.44,
+    "end": 91.48
+  },
+  {
+    "text": "guide. It has information about adaptive",
+    "start": 88.36,
+    "duration": 5.84,
+    "end": 94.2
+  },
+  {
+    "text": "battery, background applications,",
+    "start": 91.48,
+    "duration": 6.08,
+    "end": 97.56
+  },
+  {
+    "text": "battery health, screen brightness, and",
+    "start": 94.2,
+    "duration": 5.88,
+    "end": 100.08
+  },
+  {
+    "text": "power saving settings. So, you see,",
+    "start": 97.56,
+    "duration": 4.84,
+    "end": 102.4
+  },
+  {
+    "text": "clearly both query and the document are",
+    "start": 100.08,
+    "duration": 4.92,
+    "end": 105.0
+  },
+  {
+    "text": "talking about the same problem. But,",
+    "start": 102.4,
+    "duration": 4.76,
+    "end": 107.16000000000001
+  },
+  {
+    "text": "good chance our retrieval will still",
+    "start": 105.0,
+    "duration": 4.64,
+    "end": 109.64
+  },
+  {
+    "text": "fail. Do you know why?",
+    "start": 107.16,
+    "duration": 5.24,
+    "end": 112.39999999999999
+  },
+  {
+    "text": "Because the query has very little",
+    "start": 109.64,
+    "duration": 5.8,
+    "end": 115.44
+  },
+  {
+    "text": "semantic information. A three-word query",
+    "start": 112.4,
+    "duration": 6.24,
+    "end": 118.64
+  },
+  {
+    "text": "simply does not provide enough context",
+    "start": 115.44,
+    "duration": 5.96,
+    "end": 121.39999999999999
+  },
+  {
+    "text": "for the embedding model to create a rich",
+    "start": 118.64,
+    "duration": 4.72,
+    "end": 123.36
+  },
+  {
+    "text": "representation. So, the important",
+    "start": 121.4,
+    "duration": 5.2,
+    "end": 126.60000000000001
+  },
+  {
+    "text": "question is, can we somehow add more",
+    "start": 123.36,
+    "duration": 5.8,
+    "end": 129.16
+  },
+  {
+    "text": "context before creating this embedding?",
+    "start": 126.6,
+    "duration": 5.52,
+    "end": 132.12
+  },
+  {
+    "text": "And this is exactly what Hyde does,",
+    "start": 129.16,
+    "duration": 5.799,
+    "end": 134.959
+  },
+  {
+    "text": "hypothetical document embedding.",
+    "start": 132.12,
+    "duration": 5.12,
+    "end": 137.24
+  },
+  {
+    "text": "Instead of embedding the user's query",
+    "start": 134.959,
+    "duration": 5.681,
+    "end": 140.64000000000001
+  },
+  {
+    "text": "directly, Hyde asks an LLM to first",
+    "start": 137.24,
+    "duration": 6.4,
+    "end": 143.64000000000001
+  },
+  {
+    "text": "generate a hypothetical document that",
+    "start": 140.64,
+    "duration": 5.2,
+    "end": 145.83999999999997
+  },
+  {
+    "text": "could answer the question. The important",
+    "start": 143.64,
+    "duration": 4.52,
+    "end": 148.16
+  },
+  {
+    "text": "thing here is the model is not trying to",
+    "start": 145.84,
+    "duration": 4.64,
+    "end": 150.48
+  },
+  {
+    "text": "generate the correct answer or correct",
+    "start": 148.16,
+    "duration": 4.44,
+    "end": 152.6
+  },
+  {
+    "text": "document. It is simply trying to",
+    "start": 150.48,
+    "duration": 4.68,
+    "end": 155.16
+  },
+  {
+    "text": "generate a realistic document. But, the",
+    "start": 152.6,
+    "duration": 4.96,
+    "end": 157.56
+  },
+  {
+    "text": "funny question is, why would searching",
+    "start": 155.16,
+    "duration": 4.76,
+    "end": 159.92
+  },
+  {
+    "text": "with an imaginary or hypothetical",
+    "start": 157.56,
+    "duration": 5.28,
+    "end": 162.84
+  },
+  {
+    "text": "document improve our rag pipeline",
+    "start": 159.92,
+    "duration": 5.12,
+    "end": 165.04
+  },
+  {
+    "text": "accuracy? Shouldn't the accuracy be",
+    "start": 162.84,
+    "duration": 4.04,
+    "end": 166.88
+  },
+  {
+    "text": "decreased or something?",
+    "start": 165.04,
+    "duration": 4.6,
+    "end": 169.64
+  },
+  {
+    "text": "Think about how your knowledge-based",
+    "start": 166.88,
+    "duration": 4.72,
+    "end": 171.6
+  },
+  {
+    "text": "documents look.",
+    "start": 169.64,
+    "duration": 4.6,
+    "end": 174.23999999999998
+  },
+  {
+    "text": "They are usually long. They contain",
+    "start": 171.6,
+    "duration": 5.28,
+    "end": 176.88
+  },
+  {
+    "text": "explanations, technical terms,",
+    "start": 174.24,
+    "duration": 4.84,
+    "end": 179.08
+  },
+  {
+    "text": "structured, grammatically correct",
+    "start": 176.88,
+    "duration": 4.48,
+    "end": 181.35999999999999
+  },
+  {
+    "text": "sentences, and domain-specific",
+    "start": 179.08,
+    "duration": 4.04,
+    "end": 183.12
+  },
+  {
+    "text": "vocabulary, as well.",
+    "start": 181.36,
+    "duration": 4.48,
+    "end": 185.84
+  },
+  {
+    "text": "That is why the hypothetical document",
+    "start": 183.12,
+    "duration": 6.04,
+    "end": 189.16
+  },
+  {
+    "text": "generated by the LLM naturally starts",
+    "start": 185.84,
+    "duration": 5.28,
+    "end": 191.12
+  },
+  {
+    "text": "looking very similar.",
+    "start": 189.16,
+    "duration": 4.0,
+    "end": 193.16
+  },
+  {
+    "text": "It uses similar language, similar",
+    "start": 191.12,
+    "duration": 4.88,
+    "end": 196.0
+  },
+  {
+    "text": "concepts, similar sentence structures.",
+    "start": 193.16,
+    "duration": 5.96,
+    "end": 199.12
+  },
+  {
+    "text": "And because embedding models work best",
+    "start": 196.0,
+    "duration": 5.68,
+    "end": 201.68
+  },
+  {
+    "text": "on rich semantic context, this",
+    "start": 199.12,
+    "duration": 5.68,
+    "end": 204.8
+  },
+  {
+    "text": "hypothetical document lands us much",
+    "start": 201.68,
+    "duration": 5.279,
+    "end": 206.959
+  },
+  {
+    "text": "closer to the correct documents inside",
+    "start": 204.8,
+    "duration": 4.84,
+    "end": 209.64000000000001
+  },
+  {
+    "text": "the vector space. Now, here is the",
+    "start": 206.959,
+    "duration": 6.121,
+    "end": 213.08
+  },
+  {
+    "text": "golden point. Hyde does not need to",
+    "start": 209.64,
+    "duration": 6.28,
+    "end": 215.92
+  },
+  {
+    "text": "generate the correct answer or correct",
+    "start": 213.08,
+    "duration": 7.24,
+    "end": 220.32000000000002
+  },
+  {
+    "text": "document. It only needs to generate text",
+    "start": 215.92,
+    "duration": 7.319,
+    "end": 223.23899999999998
+  },
+  {
+    "text": "that lives in the same neighborhood as",
+    "start": 220.32,
+    "duration": 5.28,
+    "end": 225.6
+  },
+  {
+    "text": "the correct documents.",
+    "start": 223.239,
+    "duration": 4.681,
+    "end": 227.92000000000002
+  },
+  {
+    "text": "So, now the complete pipeline looks like",
+    "start": 225.6,
+    "duration": 5.08,
+    "end": 230.68
+  },
+  {
+    "text": "this. The user asks, \"Battery draining",
+    "start": 227.92,
+    "duration": 3.96,
+    "end": 231.88
+  },
+  {
+    "text": "fast.\"",
+    "start": 230.68,
+    "duration": 4.24,
+    "end": 234.92000000000002
+  },
+  {
+    "text": "The query first to an LLM. The LLM",
+    "start": 231.88,
+    "duration": 5.72,
+    "end": 237.6
+  },
+  {
+    "text": "generates a hypothetical answer or",
+    "start": 234.92,
+    "duration": 5.92,
+    "end": 240.83999999999997
+  },
+  {
+    "text": "document. That document gets converted",
+    "start": 237.6,
+    "duration": 5.92,
+    "end": 243.51999999999998
+  },
+  {
+    "text": "into an embedding. The engine searches",
+    "start": 240.84,
+    "duration": 4.8,
+    "end": 245.64000000000001
+  },
+  {
+    "text": "the vector database using that",
+    "start": 243.52,
+    "duration": 4.76,
+    "end": 248.28
+  },
+  {
+    "text": "hypothetical document embedding.",
+    "start": 245.64,
+    "duration": 4.72,
+    "end": 250.35999999999999
+  },
+  {
+    "text": "The vector database returns real",
+    "start": 248.28,
+    "duration": 5.08,
+    "end": 253.36
+  },
+  {
+    "text": "documents and finally those real",
+    "start": 250.36,
+    "duration": 4.76,
+    "end": 255.12
+  },
+  {
+    "text": "documents along with the original",
+    "start": 253.36,
+    "duration": 4.24,
+    "end": 257.6
+  },
+  {
+    "text": "question are sent to the LLM to generate",
+    "start": 255.12,
+    "duration": 4.119,
+    "end": 259.23900000000003
+  },
+  {
+    "text": "the final answer.",
+    "start": 257.6,
+    "duration": 5.88,
+    "end": 263.48
+  },
+  {
+    "text": "But but but notice something important.",
+    "start": 259.239,
+    "duration": 7.241,
+    "end": 266.47999999999996
+  },
+  {
+    "text": "The hypothetical document is never shown",
+    "start": 263.48,
+    "duration": 6.4,
+    "end": 269.88
+  },
+  {
+    "text": "to the user. It exists only to improve",
+    "start": 266.48,
+    "duration": 5.92,
+    "end": 272.40000000000003
+  },
+  {
+    "text": "the retrieval. Now to my favorite part",
+    "start": 269.88,
+    "duration": 5.16,
+    "end": 275.04
+  },
+  {
+    "text": "of the implementation. What to watch out",
+    "start": 272.4,
+    "duration": 5.0,
+    "end": 277.4
+  },
+  {
+    "text": "for when implementing hide in your",
+    "start": 275.04,
+    "duration": 6.32,
+    "end": 281.36
+  },
+  {
+    "text": "system? See, hide is good. But every",
+    "start": 277.4,
+    "duration": 6.56,
+    "end": 283.96
+  },
+  {
+    "text": "query requires an additional LLM call,",
+    "start": 281.36,
+    "duration": 6.48,
+    "end": 287.84000000000003
+  },
+  {
+    "text": "which means more latency, more cost. And",
+    "start": 283.96,
+    "duration": 7.0,
+    "end": 290.96
+  },
+  {
+    "text": "if the LLM imagines the wrong context,",
+    "start": 287.84,
+    "duration": 5.52,
+    "end": 293.35999999999996
+  },
+  {
+    "text": "retrieval can actually become worse than",
+    "start": 290.96,
+    "duration": 4.48,
+    "end": 295.44
+  },
+  {
+    "text": "the standard rag pipeline.",
+    "start": 293.36,
+    "duration": 3.88,
+    "end": 297.24
+  },
+  {
+    "text": "For simple question like what is the",
+    "start": 295.44,
+    "duration": 4.88,
+    "end": 300.32
+  },
+  {
+    "text": "capital of France? Hide is unnecessary",
+    "start": 297.24,
+    "duration": 7.36,
+    "end": 304.6
+  },
+  {
+    "text": "overhead. But hide is best and must for",
+    "start": 300.32,
+    "duration": 7.56,
+    "end": 307.88
+  },
+  {
+    "text": "when users ask short or vague or poor",
+    "start": 304.6,
+    "duration": 5.0,
+    "end": 309.6
+  },
+  {
+    "text": "information queries.",
+    "start": 307.88,
+    "duration": 4.84,
+    "end": 312.71999999999997
+  },
+  {
+    "text": "Retrieval is often treated as a vector",
+    "start": 309.6,
+    "duration": 4.48,
+    "end": 314.08000000000004
+  },
+  {
+    "text": "search problem.",
+    "start": 312.72,
+    "duration": 4.28,
+    "end": 317.0
+  },
+  {
+    "text": "But sometimes the problem is not finding",
+    "start": 314.08,
+    "duration": 5.0,
+    "end": 319.08
+  },
+  {
+    "text": "the right documents.",
+    "start": 317.0,
+    "duration": 4.76,
+    "end": 321.76
+  },
+  {
+    "text": "Sometimes the problem is that users",
+    "start": 319.08,
+    "duration": 4.839,
+    "end": 323.919
+  },
+  {
+    "text": "query itself does not contain enough",
+    "start": 321.76,
+    "duration": 5.32,
+    "end": 327.08
+  },
+  {
+    "text": "information to search properly. And hide",
+    "start": 323.919,
+    "duration": 5.201,
+    "end": 329.12
+  },
+  {
+    "text": "transforms the query into something that",
+    "start": 327.08,
+    "duration": 5.16,
+    "end": 332.24
+  },
+  {
+    "text": "looks more like target documents.",
+    "start": 329.12,
+    "duration": 5.2,
+    "end": 334.32
+  },
+  {
+    "text": "Hey everyone, congratulations. If you",
+    "start": 332.24,
+    "duration": 4.12,
+    "end": 336.36
+  },
+  {
+    "text": "have come this far, you are already",
+    "start": 334.32,
+    "duration": 4.56,
+    "end": 338.88
+  },
+  {
+    "text": "ahead of most people out there. Trust",
+    "start": 336.36,
+    "duration": 4.84,
+    "end": 341.2
+  },
+  {
+    "text": "me, be proud of yourself. What we",
+    "start": 338.88,
+    "duration": 4.48,
+    "end": 343.36
+  },
+  {
+    "text": "learned just now, it wasn't superficial",
+    "start": 341.2,
+    "duration": 4.8,
+    "end": 346.0
+  },
+  {
+    "text": "AI content. It was about real technical",
+    "start": 343.36,
+    "duration": 5.32,
+    "end": 348.68
+  },
+  {
+    "text": "backbones of AI systems. If you like",
+    "start": 346.0,
+    "duration": 4.12,
+    "end": 350.12
+  },
+  {
+    "text": "this video or if you have any",
+    "start": 348.68,
+    "duration": 4.2,
+    "end": 352.88
+  },
+  {
+    "text": "suggestion, do comment down. It helps me",
+    "start": 350.12,
+    "duration": 5.36,
+    "end": 355.48
+  },
+  {
+    "text": "and my team learn from our mistakes and",
+    "start": 352.88,
+    "duration": 6.24,
+    "end": 359.12
+  },
+  {
+    "text": "do better in our next videos.",
+    "start": 355.48,
+    "duration": 3.64,
+    "end": 359.12
+  }
+]

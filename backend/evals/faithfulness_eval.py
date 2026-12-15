@@ -11,15 +11,17 @@ RAGAS-style score in [0.0, 1.0]:
 
 Run from `backend/`:
     python evals/faithfulness_eval.py
+    python evals/faithfulness_eval.py --url "https://www.youtube.com/watch?v=VIDEO_ID" --question "What is the main topic?"
 """
 
+import argparse
 import json
 import math
 import os
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 from langchain_core.documents import Document
 
@@ -30,6 +32,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from config import GROQ_MODEL, TOP_K
 from ingestion.chunker import create_documents_from_segments
+from ingestion.youtube_loader import extract_video_id, get_transcript_with_timestamps
 from llm.groq_client import get_groq_client
 from llm.rag import answer_question
 from retrieval.embeddings import get_embedding_model
@@ -38,6 +41,7 @@ from retrieval.embeddings import get_embedding_model
 # ── Easy-to-Modify Eval Settings ──────────────────────────────────────────────
 DATASET_PATH = Path(__file__).resolve().parent / "dataset.json"
 RESULTS_PATH = Path(__file__).resolve().parent / "results.json"
+CACHE_DIR = Path(__file__).resolve().parent / "cache"
 FAITHFULNESS_THRESHOLD = 0.80
 JUDGE_MODEL = os.getenv("EVAL_JUDGE_MODEL", "")
 JUDGE_CANDIDATE_MODELS = [
@@ -208,7 +212,7 @@ Generated Answer:
     supported = sum(1 for c in claims if c.get("supported") is True)
     unsupported = [c.get("claim", "") for c in claims if not c.get("supported")]
 
-    score = round(supported / total, 4) if total > 0 else 1.0
+    score = round(supported / total, 4) if total > 0 else 0.0
     return {
         "faithfulness": score,
         "total_claims": total,
@@ -218,14 +222,49 @@ Generated Answer:
     }
 
 
-def run_eval(dataset_path: Path = DATASET_PATH, results_path: Path = RESULTS_PATH) -> Dict[str, Any]:
-    """Run Faithfulness evaluation across all items in `dataset.json`."""
-    dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+def _load_item_segments(
+    item: Dict[str, Any],
+    force_refresh: bool = False,
+) -> Tuple[str, List[Dict[str, Any]]]:
+    """
+    Load transcript segments from a YouTube URL (cached locally) or inline dataset text.
+    No TiDB connection is required.
+    """
+    url = item.get("url")
+    if url:
+        video_id = extract_video_id(url)
+        cache_file = CACHE_DIR / f"{video_id}.json"
+        if cache_file.exists() and not force_refresh:
+            print(f"[EVAL CACHE] Loaded transcript segments for '{video_id}' from {cache_file}")
+            return video_id, json.loads(cache_file.read_text(encoding="utf-8"))
+
+        print(f"[EVAL FETCH] Fetching YouTube transcript for '{video_id}'...")
+        segments, source_used = get_transcript_with_timestamps(
+            url=url,
+            languages=item.get("languages") or ["en", "hi"],
+        )
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps(segments, indent=2), encoding="utf-8")
+        print(f"[EVAL CACHE] Cached {len(segments)} segments ({source_used}) -> {cache_file}")
+        return video_id, segments
+
+    video_id = item["video_id"]
+    segments = item.get("segments") or [{"text": item["transcript"]}]
+    return video_id, segments
+
+
+def run_eval(
+    dataset_path: Path = DATASET_PATH,
+    results_path: Path = RESULTS_PATH,
+    items: Optional[List[Dict[str, Any]]] = None,
+    force_refresh: bool = False,
+) -> Dict[str, Any]:
+    """Run Faithfulness evaluation across `items` or `dataset.json`."""
+    dataset = items if items is not None else json.loads(dataset_path.read_text(encoding="utf-8"))
     results: List[Dict[str, Any]] = []
 
     for item in dataset:
-        video_id = item["video_id"]
-        segments = item.get("segments") or [{"text": item["transcript"]}]
+        video_id, segments = _load_item_segments(item, force_refresh=force_refresh)
         documents = create_documents_from_segments(segments, video_id=video_id)
         if not documents:
             print(f"[EVAL SKIP] No chunks produced for '{video_id}'.")
@@ -289,5 +328,46 @@ def run_eval(dataset_path: Path = DATASET_PATH, results_path: Path = RESULTS_PAT
     return summary
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run VidRAG Faithfulness evals (no TiDB required).")
+    parser.add_argument("--url", help="YouTube video URL or ID to evaluate directly.")
+    parser.add_argument(
+        "--question",
+        action="append",
+        help="Question to ask when using --url (pass multiple times for multiple questions).",
+    )
+    parser.add_argument(
+        "--should-refuse",
+        action="store_true",
+        help="Mark CLI --question cases as unanswerable (expects refusal).",
+    )
+    parser.add_argument(
+        "--dataset",
+        type=Path,
+        default=DATASET_PATH,
+        help="Path to JSON dataset file (used when --url is omitted).",
+    )
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Re-fetch YouTube transcript instead of reading local eval cache.",
+    )
+    args = parser.parse_args()
+
+    if args.url:
+        questions = args.question or ["What is the main topic of this video?"]
+        cli_items = [
+            {
+                "url": args.url,
+                "questions": [
+                    {"question": q, "should_refuse": args.should_refuse} for q in questions
+                ],
+            }
+        ]
+        run_eval(items=cli_items, force_refresh=args.refresh)
+    else:
+        run_eval(dataset_path=args.dataset, force_refresh=args.refresh)
+
+
 if __name__ == "__main__":
-    run_eval()
+    main()
