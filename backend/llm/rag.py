@@ -7,6 +7,20 @@ RAG (Retrieval-Augmented Generation) question answering with automatic model fal
 from typing import Tuple, List, Any
 from config import GROQ_MODEL, TOP_K
 from llm.groq_client import get_groq_client
+def _get_candidate_models() -> List[str]:
+    """Return deduplicated Groq models in fallback order."""
+    candidates = [
+        GROQ_MODEL,
+        "openai/gpt-oss-120b",
+        "llama-3.3-70b-versatile",
+        "llama-3.1-8b-instant",
+        "qwen/qwen3.8-27b",
+    ]
+    models: List[str] = []
+    for m in candidates:
+        if m and m not in models:
+            models.append(m)
+    return models
 
 
 def answer_question(
@@ -51,18 +65,7 @@ def answer_question(
 
     # ── Step 4: Call Groq with active model fallbacks ─────────────────────────
     client = get_groq_client()
-    candidate_models = [
-        GROQ_MODEL,
-        "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
-        "openai/gpt-oss-120b",
-        "qwen/qwen3.8-27b",
-    ]
-    # De-duplicate while preserving order
-    models_to_try = []
-    for m in candidate_models:
-        if m and m not in models_to_try:
-            models_to_try.append(m)
+    models_to_try = _get_candidate_models()
 
     last_error = None
     for model_name in models_to_try:
@@ -134,17 +137,7 @@ def answer_question_stream(
 """
 
     client = get_groq_client()
-    candidate_models = [
-        GROQ_MODEL,
-        "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
-        "openai/gpt-oss-120b",
-        "qwen/qwen3.8-27b",
-    ]
-    models_to_try = []
-    for m in candidate_models:
-        if m and m not in models_to_try:
-            models_to_try.append(m)
+    models_to_try = _get_candidate_models()
 
     for model_name in models_to_try:
         try:
