@@ -100,5 +100,7 @@ else:
 CHUNK_SIZE: int = int(_get_config("CHUNK_SIZE", "1000"))
 CHUNK_OVERLAP: int = int(_get_config("CHUNK_OVERLAP", "200"))
 TOP_K: int = int(_get_config("TOP_K", "4"))
+ENABLE_HYDE: bool = _get_config("ENABLE_HYDE", "true").strip().lower() in {"1", "true", "yes"}
+HYDE_DISTANCE_THRESHOLD: float = float(_get_config("HYDE_DISTANCE_THRESHOLD", "0.50"))
 SUMMARY_MAX_CHARS: int = int(_get_config("SUMMARY_MAX_CHARS", "6000"))
 SUMMARY_REQUEST_DELAY: int = int(_get_config("SUMMARY_REQUEST_DELAY", "5"))
