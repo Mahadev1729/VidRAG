@@ -1,13 +1,13 @@
 [
   {
-    "url": "https://youtu.be/uYi1lH85fzU",
+    "url": "https://youtu.be/k3e36YtGxw8",
     "questions": [
       {
-        "question": "What problem is the speaker solving?",
+        "question": "What AI",
         "should_refuse": false
       },
       {
-        "question": "What is AI? ",
+        "question": "What is Gemini? ",
         "should_refuse": true
       }
     ]

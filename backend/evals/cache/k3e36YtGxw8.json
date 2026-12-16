@@ -1,0 +1,1250 @@
+[
+  {
+    "text": "Welcome back everyone. Today we're",
+    "start": 0.32,
+    "duration": 4.24,
+    "end": 4.5600000000000005
+  },
+  {
+    "text": "diving into another explainer and this",
+    "start": 2.399,
+    "duration": 5.36,
+    "end": 7.759
+  },
+  {
+    "text": "one is based on Kion KS's incredible Rag",
+    "start": 4.56,
+    "duration": 5.52,
+    "end": 10.079999999999998
+  },
+  {
+    "text": "interview hub repository. We're zeroing",
+    "start": 7.759,
+    "duration": 4.241,
+    "end": 12.0
+  },
+  {
+    "text": "in on a topic that is just absolutely",
+    "start": 10.08,
+    "duration": 4.4,
+    "end": 14.48
+  },
+  {
+    "text": "vital for any AI engineer out there.",
+    "start": 12.0,
+    "duration": 4.4,
+    "end": 16.4
+  },
+  {
+    "text": "Mastering query transformations in",
+    "start": 14.48,
+    "duration": 4.48,
+    "end": 18.96
+  },
+  {
+    "text": "retrieval augmented generation or rag",
+    "start": 16.4,
+    "duration": 4.799,
+    "end": 21.198999999999998
+  },
+  {
+    "text": "systems. Honestly, if you've ever built",
+    "start": 18.96,
+    "duration": 3.92,
+    "end": 22.880000000000003
+  },
+  {
+    "text": "a rag pipeline and found yourself",
+    "start": 21.199,
+    "duration": 3.201,
+    "end": 24.400000000000002
+  },
+  {
+    "text": "scratching your head wondering why it's",
+    "start": 22.88,
+    "duration": 3.76,
+    "end": 26.64
+  },
+  {
+    "text": "pulling up totally irrelevant documents,",
+    "start": 24.4,
+    "duration": 4.0,
+    "end": 28.4
+  },
+  {
+    "text": "well, you are in exactly the right",
+    "start": 26.64,
+    "duration": 4.479,
+    "end": 31.119
+  },
+  {
+    "text": "place. Okay, let's dive into this and",
+    "start": 28.4,
+    "duration": 4.56,
+    "end": 32.96
+  },
+  {
+    "text": "quickly look at our road map for today.",
+    "start": 31.119,
+    "duration": 4.161,
+    "end": 35.28
+  },
+  {
+    "text": "We're going to cover fixing vague rag",
+    "start": 32.96,
+    "duration": 4.16,
+    "end": 37.120000000000005
+  },
+  {
+    "text": "queries, four core transformation",
+    "start": 35.28,
+    "duration": 4.08,
+    "end": 39.36
+  },
+  {
+    "text": "techniques, a deep dive into how hide",
+    "start": 37.12,
+    "duration": 4.56,
+    "end": 41.68
+  },
+  {
+    "text": "actually works, and finally the true",
+    "start": 39.36,
+    "duration": 4.8,
+    "end": 44.16
+  },
+  {
+    "text": "cost of transformation. So, starting off",
+    "start": 41.68,
+    "duration": 5.68,
+    "end": 47.36
+  },
+  {
+    "text": "with part one, fixing vague rag queries,",
+    "start": 44.16,
+    "duration": 5.04,
+    "end": 49.199999999999996
+  },
+  {
+    "text": "let's establish the real fundamental",
+    "start": 47.36,
+    "duration": 3.92,
+    "end": 51.28
+  },
+  {
+    "text": "engineering problem here. When users",
+    "start": 49.2,
+    "duration": 3.839,
+    "end": 53.039
+  },
+  {
+    "text": "interact with a rag system, they almost",
+    "start": 51.28,
+    "duration": 3.68,
+    "end": 54.96
+  },
+  {
+    "text": "never give perfectly crafted prompts.",
+    "start": 53.039,
+    "duration": 3.52,
+    "end": 56.559000000000005
+  },
+  {
+    "text": "Actually, scratch that. They basically",
+    "start": 54.96,
+    "duration": 3.68,
+    "end": 58.64
+  },
+  {
+    "text": "never do. More often than not, they",
+    "start": 56.559,
+    "duration": 4.081,
+    "end": 60.64
+  },
+  {
+    "text": "throw in these vague, underspecified",
+    "start": 58.64,
+    "duration": 3.919,
+    "end": 62.559
+  },
+  {
+    "text": "queries. You know exactly the type.",
+    "start": 60.64,
+    "duration": 3.76,
+    "end": 64.4
+  },
+  {
+    "text": "Super short, ambiguous questions with",
+    "start": 62.559,
+    "duration": 4.081,
+    "end": 66.64
+  },
+  {
+    "text": "basically zero context. And if you feed",
+    "start": 64.4,
+    "duration": 3.6,
+    "end": 68.0
+  },
+  {
+    "text": "those raw queries directly into your",
+    "start": 66.64,
+    "duration": 3.04,
+    "end": 69.68
+  },
+  {
+    "text": "vector database, it severely hurts",
+    "start": 68.0,
+    "duration": 3.6,
+    "end": 71.6
+  },
+  {
+    "text": "retrieval quality. The system just",
+    "start": 69.68,
+    "duration": 3.119,
+    "end": 72.799
+  },
+  {
+    "text": "completely lacks the semantic",
+    "start": 71.6,
+    "duration": 2.64,
+    "end": 74.24
+  },
+  {
+    "text": "breadcrumbs needed to find the right",
+    "start": 72.799,
+    "duration": 3.921,
+    "end": 76.72000000000001
+  },
+  {
+    "text": "documents. So the big question is, how",
+    "start": 74.24,
+    "duration": 4.08,
+    "end": 78.32
+  },
+  {
+    "text": "do we fix a bad user prompt",
+    "start": 76.72,
+    "duration": 4.32,
+    "end": 81.03999999999999
+  },
+  {
+    "text": "automatically? That brings us to section",
+    "start": 78.32,
+    "duration": 5.04,
+    "end": 83.36
+  },
+  {
+    "text": "two, four core transformation",
+    "start": 81.04,
+    "duration": 5.04,
+    "end": 86.08000000000001
+  },
+  {
+    "text": "techniques. Let's open up the AI",
+    "start": 83.36,
+    "duration": 4.64,
+    "end": 88.0
+  },
+  {
+    "text": "engineers toolkit. According to our",
+    "start": 86.08,
+    "duration": 3.76,
+    "end": 89.84
+  },
+  {
+    "text": "source material, there are four main",
+    "start": 88.0,
+    "duration": 3.84,
+    "end": 91.84
+  },
+  {
+    "text": "query transformation strategies that",
+    "start": 89.84,
+    "duration": 4.08,
+    "end": 93.92
+  },
+  {
+    "text": "actively enhance retrieval relevance.",
+    "start": 91.84,
+    "duration": 4.08,
+    "end": 95.92
+  },
+  {
+    "text": "We've got query rewriting, query",
+    "start": 93.92,
+    "duration": 4.239,
+    "end": 98.159
+  },
+  {
+    "text": "expansion, query decomposition, and",
+    "start": 95.92,
+    "duration": 4.239,
+    "end": 100.159
+  },
+  {
+    "text": "hide. Let's walk through these tools",
+    "start": 98.159,
+    "duration": 4.081,
+    "end": 102.24000000000001
+  },
+  {
+    "text": "that take a weak query and literally",
+    "start": 100.159,
+    "duration": 4.96,
+    "end": 105.119
+  },
+  {
+    "text": "transform it into a semantic powerhouse.",
+    "start": 102.24,
+    "duration": 5.199,
+    "end": 107.439
+  },
+  {
+    "text": "First up, technique one is query",
+    "start": 105.119,
+    "duration": 3.841,
+    "end": 108.96
+  },
+  {
+    "text": "rewriting. And this is pretty much",
+    "start": 107.439,
+    "duration": 3.121,
+    "end": 110.55999999999999
+  },
+  {
+    "text": "exactly what it sounds like. The system",
+    "start": 108.96,
+    "duration": 4.0,
+    "end": 112.96
+  },
+  {
+    "text": "takes that clunky, weird user query and",
+    "start": 110.56,
+    "duration": 4.48,
+    "end": 115.04
+  },
+  {
+    "text": "runs it through an LLM to rewrite it.",
+    "start": 112.96,
+    "duration": 3.519,
+    "end": 116.479
+  },
+  {
+    "text": "For example, it might change a super",
+    "start": 115.04,
+    "duration": 4.0,
+    "end": 119.04
+  },
+  {
+    "text": "vague, why is it slow to something much",
+    "start": 116.479,
+    "duration": 4.561,
+    "end": 121.03999999999999
+  },
+  {
+    "text": "better, like what are the primary causes",
+    "start": 119.04,
+    "duration": 4.48,
+    "end": 123.52000000000001
+  },
+  {
+    "text": "of latency in a Python web scraper. By",
+    "start": 121.04,
+    "duration": 4.24,
+    "end": 125.28
+  },
+  {
+    "text": "clarifying the user's actual intent",
+    "start": 123.52,
+    "duration": 3.68,
+    "end": 127.2
+  },
+  {
+    "text": "right off the bat, you immediately boost",
+    "start": 125.28,
+    "duration": 4.399,
+    "end": 129.679
+  },
+  {
+    "text": "your direct retrieval accuracy. Now,",
+    "start": 127.2,
+    "duration": 4.32,
+    "end": 131.52
+  },
+  {
+    "text": "technique two takes a slightly different",
+    "start": 129.679,
+    "duration": 4.241,
+    "end": 133.92000000000002
+  },
+  {
+    "text": "approach, query expansion, which often",
+    "start": 131.52,
+    "duration": 4.56,
+    "end": 136.08
+  },
+  {
+    "text": "uses a really cool trick called stepback",
+    "start": 133.92,
+    "duration": 4.16,
+    "end": 138.07999999999998
+  },
+  {
+    "text": "prompting. So unlike rewriting which",
+    "start": 136.08,
+    "duration": 4.08,
+    "end": 140.16000000000003
+  },
+  {
+    "text": "usually narrows things down, expansion",
+    "start": 138.08,
+    "duration": 3.92,
+    "end": 142.0
+  },
+  {
+    "text": "actually takes a literal step back to",
+    "start": 140.16,
+    "duration": 4.0,
+    "end": 144.16
+  },
+  {
+    "text": "generate a broader version of the query.",
+    "start": 142.0,
+    "duration": 4.16,
+    "end": 146.16
+  },
+  {
+    "text": "Instead of just hyperfocusing on error",
+    "start": 144.16,
+    "duration": 5.04,
+    "end": 149.2
+  },
+  {
+    "text": "code 404 in module X, it steps back to",
+    "start": 146.16,
+    "duration": 5.04,
+    "end": 151.2
+  },
+  {
+    "text": "search how does module X handle error",
+    "start": 149.2,
+    "duration": 4.08,
+    "end": 153.28
+  },
+  {
+    "text": "routing in general by expanding the net",
+    "start": 151.2,
+    "duration": 3.84,
+    "end": 155.04
+  },
+  {
+    "text": "so to speak. Your rag system grabs the",
+    "start": 153.28,
+    "duration": 3.36,
+    "end": 156.64000000000001
+  },
+  {
+    "text": "higher level background context it",
+    "start": 155.04,
+    "duration": 4.08,
+    "end": 159.12
+  },
+  {
+    "text": "really needs. Moving right along to",
+    "start": 156.64,
+    "duration": 5.28,
+    "end": 161.92
+  },
+  {
+    "text": "technique three, query decomposition.",
+    "start": 159.12,
+    "duration": 4.96,
+    "end": 164.08
+  },
+  {
+    "text": "Think of this as the ultimate divide and",
+    "start": 161.92,
+    "duration": 4.48,
+    "end": 166.39999999999998
+  },
+  {
+    "text": "conquer approach. When a user throws a",
+    "start": 164.08,
+    "duration": 4.08,
+    "end": 168.16000000000003
+  },
+  {
+    "text": "massive, complicated, multi-part",
+    "start": 166.4,
+    "duration": 3.839,
+    "end": 170.239
+  },
+  {
+    "text": "question at your system, decomposition",
+    "start": 168.16,
+    "duration": 4.24,
+    "end": 172.4
+  },
+  {
+    "text": "steps in systematically breaks it down",
+    "start": 170.239,
+    "duration": 4.961,
+    "end": 175.20000000000002
+  },
+  {
+    "text": "into bite-sized subqueries. The system",
+    "start": 172.4,
+    "duration": 4.64,
+    "end": 177.04
+  },
+  {
+    "text": "then retrieves information for each",
+    "start": 175.2,
+    "duration": 4.24,
+    "end": 179.44
+  },
+  {
+    "text": "specific component piece. This ensures",
+    "start": 177.04,
+    "duration": 4.08,
+    "end": 181.12
+  },
+  {
+    "text": "comprehensive coverage instead of just",
+    "start": 179.44,
+    "duration": 3.519,
+    "end": 182.959
+  },
+  {
+    "text": "spitting out a scrambled half-correct",
+    "start": 181.12,
+    "duration": 4.32,
+    "end": 185.44
+  },
+  {
+    "text": "response. Now, what's really interesting",
+    "start": 182.959,
+    "duration": 5.121,
+    "end": 188.08
+  },
+  {
+    "text": "about this next slide is section three,",
+    "start": 185.44,
+    "duration": 5.439,
+    "end": 190.879
+  },
+  {
+    "text": "how Heidi actually works. We are",
+    "start": 188.08,
+    "duration": 4.48,
+    "end": 192.56
+  },
+  {
+    "text": "pivoting to arguably the most",
+    "start": 190.879,
+    "duration": 3.28,
+    "end": 194.159
+  },
+  {
+    "text": "fascinating kind of mind-bending",
+    "start": 192.56,
+    "duration": 3.36,
+    "end": 195.92000000000002
+  },
+  {
+    "text": "technique on this whole list. So what",
+    "start": 194.159,
+    "duration": 4.16,
+    "end": 198.319
+  },
+  {
+    "text": "exactly is hide? The definition here is",
+    "start": 195.92,
+    "duration": 4.56,
+    "end": 200.48
+  },
+  {
+    "text": "super key. It involves synthesizing a",
+    "start": 198.319,
+    "duration": 4.721,
+    "end": 203.04
+  },
+  {
+    "text": "brief plausible hypothetical answer to a",
+    "start": 200.48,
+    "duration": 4.56,
+    "end": 205.04
+  },
+  {
+    "text": "query which is then used to retrieve",
+    "start": 203.04,
+    "duration": 4.4,
+    "end": 207.44
+  },
+  {
+    "text": "actual relevant documents. Basically",
+    "start": 205.04,
+    "duration": 4.0,
+    "end": 209.04
+  },
+  {
+    "text": "instead of searching using the user's",
+    "start": 207.44,
+    "duration": 3.92,
+    "end": 211.35999999999999
+  },
+  {
+    "text": "raw question, Hyde creatively works",
+    "start": 209.04,
+    "duration": 4.559,
+    "end": 213.599
+  },
+  {
+    "text": "completely backward. It imagines what a",
+    "start": 211.36,
+    "duration": 3.92,
+    "end": 215.28
+  },
+  {
+    "text": "perfect answer might look like and then",
+    "start": 213.599,
+    "duration": 3.601,
+    "end": 217.2
+  },
+  {
+    "text": "goes out looking for real documents that",
+    "start": 215.28,
+    "duration": 5.28,
+    "end": 220.56
+  },
+  {
+    "text": "match that imaginary answer. It's wild.",
+    "start": 217.2,
+    "duration": 4.88,
+    "end": 222.07999999999998
+  },
+  {
+    "text": "Let's look at how this builds",
+    "start": 220.56,
+    "duration": 3.92,
+    "end": 224.48
+  },
+  {
+    "text": "mechanically, exactly as outlined in",
+    "start": 222.08,
+    "duration": 5.2,
+    "end": 227.28
+  },
+  {
+    "text": "question 27 of the source repo. Step",
+    "start": 224.48,
+    "duration": 5.6,
+    "end": 230.07999999999998
+  },
+  {
+    "text": "one, the user submits that dreaded vague",
+    "start": 227.28,
+    "duration": 6.4,
+    "end": 233.68
+  },
+  {
+    "text": "query. Step two, an LLM steps in, but",
+    "start": 230.08,
+    "duration": 5.6,
+    "end": 235.68
+  },
+  {
+    "text": "and here's the catch, not to answer the",
+    "start": 233.68,
+    "duration": 4.559,
+    "end": 238.239
+  },
+  {
+    "text": "user directly. Instead, it generates a",
+    "start": 235.68,
+    "duration": 5.04,
+    "end": 240.72
+  },
+  {
+    "text": "synthetic hypothetical document. Step",
+    "start": 238.239,
+    "duration": 4.401,
+    "end": 242.64000000000001
+  },
+  {
+    "text": "three, this synthetic document is",
+    "start": 240.72,
+    "duration": 4.4,
+    "end": 245.12
+  },
+  {
+    "text": "encoded into an embedding. And finally,",
+    "start": 242.64,
+    "duration": 4.879,
+    "end": 247.51899999999998
+  },
+  {
+    "text": "step four, that specific embedding is",
+    "start": 245.12,
+    "duration": 4.24,
+    "end": 249.36
+  },
+  {
+    "text": "fired into your database to retrieve the",
+    "start": 247.519,
+    "duration": 3.92,
+    "end": 251.439
+  },
+  {
+    "text": "actual document chunks. It's just",
+    "start": 249.36,
+    "duration": 4.56,
+    "end": 253.92000000000002
+  },
+  {
+    "text": "brilliant. So, the real payoff here is",
+    "start": 251.439,
+    "duration": 5.76,
+    "end": 257.199
+  },
+  {
+    "text": "the result. Superior semantic alignment.",
+    "start": 253.92,
+    "duration": 5.2,
+    "end": 259.12
+  },
+  {
+    "text": "Why is this so incredibly effective?",
+    "start": 257.199,
+    "duration": 4.081,
+    "end": 261.28000000000003
+  },
+  {
+    "text": "Well, because a user's question and a",
+    "start": 259.12,
+    "duration": 4.32,
+    "end": 263.44
+  },
+  {
+    "text": "factual answer often do not share the",
+    "start": 261.28,
+    "duration": 4.88,
+    "end": 266.15999999999997
+  },
+  {
+    "text": "same vocabulary or semantic space, but a",
+    "start": 263.44,
+    "duration": 5.039,
+    "end": 268.479
+  },
+  {
+    "text": "hypothetical answer and a factual answer",
+    "start": 266.16,
+    "duration": 4.64,
+    "end": 270.8
+  },
+  {
+    "text": "absolutely do. By searching with a",
+    "start": 268.479,
+    "duration": 4.401,
+    "end": 272.88
+  },
+  {
+    "text": "synthetic embedding, you drastically",
+    "start": 270.8,
+    "duration": 4.399,
+    "end": 275.199
+  },
+  {
+    "text": "improve retrieval quality, specifically",
+    "start": 272.88,
+    "duration": 4.48,
+    "end": 277.36
+  },
+  {
+    "text": "for those super vague, underspecified",
+    "start": 275.199,
+    "duration": 4.401,
+    "end": 279.6
+  },
+  {
+    "text": "queries that usually just break standard",
+    "start": 277.36,
+    "duration": 4.72,
+    "end": 282.08000000000004
+  },
+  {
+    "text": "rag pipelines. Which brings us to",
+    "start": 279.6,
+    "duration": 4.48,
+    "end": 284.08000000000004
+  },
+  {
+    "text": "section four, the cost of",
+    "start": 282.08,
+    "duration": 3.6,
+    "end": 285.68
+  },
+  {
+    "text": "transformation.",
+    "start": 284.08,
+    "duration": 3.04,
+    "end": 287.12
+  },
+  {
+    "text": "It's time to zoom out from the magic",
+    "start": 285.68,
+    "duration": 2.88,
+    "end": 288.56
+  },
+  {
+    "text": "tricks for a second and I want to ask",
+    "start": 287.12,
+    "duration": 3.2,
+    "end": 290.32
+  },
+  {
+    "text": "you this directly. What are the",
+    "start": 288.56,
+    "duration": 4.0,
+    "end": 292.56
+  },
+  {
+    "text": "downsides of query transformation?",
+    "start": 290.32,
+    "duration": 3.84,
+    "end": 294.15999999999997
+  },
+  {
+    "text": "Because in software engineering, there",
+    "start": 292.56,
+    "duration": 3.28,
+    "end": 295.84
+  },
+  {
+    "text": "is literally no such thing as a free",
+    "start": 294.16,
+    "duration": 3.84,
+    "end": 298.0
+  },
+  {
+    "text": "lunch, right? Every powerful tool has a",
+    "start": 295.84,
+    "duration": 3.919,
+    "end": 299.75899999999996
+  },
+  {
+    "text": "hidden cost and we really need to face",
+    "start": 298.0,
+    "duration": 4.32,
+    "end": 302.32
+  },
+  {
+    "text": "the realities of system design. And this",
+    "start": 299.759,
+    "duration": 4.321,
+    "end": 304.08000000000004
+  },
+  {
+    "text": "brilliantly illustrates the core",
+    "start": 302.32,
+    "duration": 3.68,
+    "end": 306.0
+  },
+  {
+    "text": "dilemma. On the left, we've got our",
+    "start": 304.08,
+    "duration": 4.32,
+    "end": 308.4
+  },
+  {
+    "text": "pros. Improved accuracy and contextual",
+    "start": 306.0,
+    "duration": 4.4,
+    "end": 310.4
+  },
+  {
+    "text": "relevance. You get much, much better",
+    "start": 308.4,
+    "duration": 4.4,
+    "end": 312.79999999999995
+  },
+  {
+    "text": "answers. But look at the cons heavily",
+    "start": 310.4,
+    "duration": 3.92,
+    "end": 314.32
+  },
+  {
+    "text": "weighing down the right side.",
+    "start": 312.8,
+    "duration": 4.959,
+    "end": 317.759
+  },
+  {
+    "text": "Computational cost, latency, and noise.",
+    "start": 314.32,
+    "duration": 5.36,
+    "end": 319.68
+  },
+  {
+    "text": "Think about it. Every single time you",
+    "start": 317.759,
+    "duration": 4.321,
+    "end": 322.08000000000004
+  },
+  {
+    "text": "rewrite, expand, decompose, or",
+    "start": 319.68,
+    "duration": 4.4,
+    "end": 324.08
+  },
+  {
+    "text": "hallucinate a document with Hide, you",
+    "start": 322.08,
+    "duration": 4.24,
+    "end": 326.32
+  },
+  {
+    "text": "are making an extra call to an LLM",
+    "start": 324.08,
+    "duration": 3.679,
+    "end": 327.75899999999996
+  },
+  {
+    "text": "before you even touch your vector",
+    "start": 326.32,
+    "duration": 4.0,
+    "end": 330.32
+  },
+  {
+    "text": "database. Let's detail these specific",
+    "start": 327.759,
+    "duration": 4.561,
+    "end": 332.32
+  },
+  {
+    "text": "challenges from question 26 of our",
+    "start": 330.32,
+    "duration": 4.319,
+    "end": 334.639
+  },
+  {
+    "text": "source material. First off, increased",
+    "start": 332.32,
+    "duration": 4.64,
+    "end": 336.96
+  },
+  {
+    "text": "computational cost and latency. If your",
+    "start": 334.639,
+    "duration": 3.681,
+    "end": 338.32
+  },
+  {
+    "text": "user is sitting there expecting an",
+    "start": 336.96,
+    "duration": 3.44,
+    "end": 340.4
+  },
+  {
+    "text": "instant response, chaining all these LLM",
+    "start": 338.32,
+    "duration": 3.76,
+    "end": 342.08
+  },
+  {
+    "text": "calls for transformations might just be",
+    "start": 340.4,
+    "duration": 3.84,
+    "end": 344.23999999999995
+  },
+  {
+    "text": "way too slow. Second, there is the",
+    "start": 342.08,
+    "duration": 4.48,
+    "end": 346.56
+  },
+  {
+    "text": "potential noise from overexpansion. If",
+    "start": 344.24,
+    "duration": 4.16,
+    "end": 348.40000000000003
+  },
+  {
+    "text": "you expand a query too much, you run a",
+    "start": 346.56,
+    "duration": 3.199,
+    "end": 349.759
+  },
+  {
+    "text": "huge risk of retrieving totally",
+    "start": 348.4,
+    "duration": 3.92,
+    "end": 352.32
+  },
+  {
+    "text": "off-topic documents. Third, query",
+    "start": 349.759,
+    "duration": 4.401,
+    "end": 354.16
+  },
+  {
+    "text": "decomposition requires really careful",
+    "start": 352.32,
+    "duration": 3.599,
+    "end": 355.919
+  },
+  {
+    "text": "handling. If you break a query down",
+    "start": 354.16,
+    "duration": 3.92,
+    "end": 358.08000000000004
+  },
+  {
+    "text": "poorly, you completely lose the user's",
+    "start": 355.919,
+    "duration": 4.481,
+    "end": 360.4
+  },
+  {
+    "text": "original intent. And finally, all these",
+    "start": 358.08,
+    "duration": 4.16,
+    "end": 362.24
+  },
+  {
+    "text": "methods require non-stop continuous",
+    "start": 360.4,
+    "duration": 3.76,
+    "end": 364.15999999999997
+  },
+  {
+    "text": "prompt optimization to match diverse",
+    "start": 362.24,
+    "duration": 4.48,
+    "end": 366.72
+  },
+  {
+    "text": "query scenarios. To really hammer home",
+    "start": 364.16,
+    "duration": 4.319,
+    "end": 368.47900000000004
+  },
+  {
+    "text": "this central thesis of engineering",
+    "start": 366.72,
+    "duration": 3.52,
+    "end": 370.24
+  },
+  {
+    "text": "trade-offs, I want to read this exact",
+    "start": 368.479,
+    "duration": 4.401,
+    "end": 372.88
+  },
+  {
+    "text": "quote directly from the source material.",
+    "start": 370.24,
+    "duration": 4.72,
+    "end": 374.96000000000004
+  },
+  {
+    "text": "Balancing effectiveness and efficiency",
+    "start": 372.88,
+    "duration": 3.92,
+    "end": 376.8
+  },
+  {
+    "text": "is critical to avoid diminishing",
+    "start": 374.96,
+    "duration": 4.4,
+    "end": 379.35999999999996
+  },
+  {
+    "text": "returns. You can build the most complex,",
+    "start": 376.8,
+    "duration": 4.239,
+    "end": 381.039
+  },
+  {
+    "text": "massive, multi-layered query",
+    "start": 379.36,
+    "duration": 3.44,
+    "end": 382.8
+  },
+  {
+    "text": "transformation pipeline in the entire",
+    "start": 381.039,
+    "duration": 3.681,
+    "end": 384.71999999999997
+  },
+  {
+    "text": "world, but if it takes way too long to",
+    "start": 382.8,
+    "duration": 4.48,
+    "end": 387.28000000000003
+  },
+  {
+    "text": "run and costs way too much per query,",
+    "start": 384.72,
+    "duration": 4.319,
+    "end": 389.03900000000004
+  },
+  {
+    "text": "you've essentially engineered yourself",
+    "start": 387.28,
+    "duration": 4.0,
+    "end": 391.28
+  },
+  {
+    "text": "right into a corner. This brings us to",
+    "start": 389.039,
+    "duration": 4.401,
+    "end": 393.44
+  },
+  {
+    "text": "the ultimate engineering balance. The",
+    "start": 391.28,
+    "duration": 3.84,
+    "end": 395.11999999999995
+  },
+  {
+    "text": "absolute core takeaway from today's",
+    "start": 393.44,
+    "duration": 3.759,
+    "end": 397.199
+  },
+  {
+    "text": "explainer is that while query rewriting,",
+    "start": 395.12,
+    "duration": 4.24,
+    "end": 399.36
+  },
+  {
+    "text": "expansion, decomposition, and hide are",
+    "start": 397.199,
+    "duration": 4.081,
+    "end": 401.28000000000003
+  },
+  {
+    "text": "incredibly powerful tools to fix vague",
+    "start": 399.36,
+    "duration": 3.679,
+    "end": 403.039
+  },
+  {
+    "text": "user queries, they are definitely not",
+    "start": 401.28,
+    "duration": 3.759,
+    "end": 405.039
+  },
+  {
+    "text": "magic wands. They are sophisticated",
+    "start": 403.039,
+    "duration": 3.361,
+    "end": 406.4
+  },
+  {
+    "text": "levers that require continuous",
+    "start": 405.039,
+    "duration": 3.521,
+    "end": 408.56
+  },
+  {
+    "text": "optimization, strict latency budgets,",
+    "start": 406.4,
+    "duration": 3.919,
+    "end": 410.31899999999996
+  },
+  {
+    "text": "and a really deep understanding of your",
+    "start": 408.56,
+    "duration": 3.759,
+    "end": 412.319
+  },
+  {
+    "text": "system to be truly effective. Which",
+    "start": 410.319,
+    "duration": 4.401,
+    "end": 414.72
+  },
+  {
+    "text": "leads us to one final provocative",
+    "start": 412.319,
+    "duration": 4.801,
+    "end": 417.12
+  },
+  {
+    "text": "question. As LLMs evolve, will we",
+    "start": 414.72,
+    "duration": 4.24,
+    "end": 418.96000000000004
+  },
+  {
+    "text": "continue to need all these external",
+    "start": 417.12,
+    "duration": 3.76,
+    "end": 420.88
+  },
+  {
+    "text": "transformation tricks or will models",
+    "start": 418.96,
+    "duration": 3.6,
+    "end": 422.56
+  },
+  {
+    "text": "eventually just learn to self-correct",
+    "start": 420.88,
+    "duration": 4.24,
+    "end": 425.12
+  },
+  {
+    "text": "their own vague queries natively? It's a",
+    "start": 422.56,
+    "duration": 3.759,
+    "end": 426.319
+  },
+  {
+    "text": "super fascinating thought to leave you",
+    "start": 425.12,
+    "duration": 2.56,
+    "end": 427.68
+  },
+  {
+    "text": "with as you continue exploring the",
+    "start": 426.319,
+    "duration": 3.201,
+    "end": 429.52000000000004
+  },
+  {
+    "text": "future of rag systems and AI",
+    "start": 427.68,
+    "duration": 3.519,
+    "end": 431.199
+  },
+  {
+    "text": "engineering. Thank you so much for",
+    "start": 429.52,
+    "duration": 3.2,
+    "end": 432.71999999999997
+  },
+  {
+    "text": "joining me on this explainer. Keep",
+    "start": 431.199,
+    "duration": 2.801,
+    "end": 434.0
+  },
+  {
+    "text": "learning and I'll catch you in the next",
+    "start": 432.72,
+    "duration": 4.28,
+    "end": 437.0
+  },
+  {
+    "text": "one.",
+    "start": 434.0,
+    "duration": 3.0,
+    "end": 437.0
+  }
+]
