@@ -41,6 +41,33 @@ async function handleResponse(res, fallbackErrMsg = 'Request failed') {
   return data;
 }
 
+// Shared SSE line reader for streaming endpoints (/api/chat/stream & /api/video/jobs/.../stream)
+async function consumeSseStream(res, onEvent) {
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let buffer = '';
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('data: ')) continue;
+      try {
+        const data = JSON.parse(trimmed.slice(6));
+        if (onEvent) onEvent(data);
+      } catch (err) {
+        console.warn('SSE parse error:', err);
+      }
+    }
+  }
+}
+
 export const api = {
   // Health
   checkHealth: async () => {
@@ -97,8 +124,8 @@ export const api = {
     return await handleResponse(res, 'Session expired');
   },
 
-  // Ingestion
-  processVideo: async (url, forceWhisper = false, language = 'en') => {
+  // Ingestion (async background job + SSE progress stream)
+  processVideo: async (url, forceWhisper = false, language = 'en', onProgress = null) => {
     try {
       const res = await fetch(`${API_BASE_URL}/video/process`, {
         method: 'POST',
@@ -109,7 +136,53 @@ export const api = {
           preferred_language: language,
         }),
       });
-      return await handleResponse(res, 'Failed to process video');
+      const data = await handleResponse(res, 'Failed to process video');
+
+      if (data.status === 'already_indexed' || !data.job_id) {
+        if (onProgress) {
+          onProgress({
+            status: 'completed',
+            step: data.message || 'Video is ready for analysis.',
+            progress: 100,
+            video_id: data.video_id,
+          });
+        }
+        return data;
+      }
+
+      if (onProgress) {
+        onProgress({
+          status: data.status || 'queued',
+          step: data.message || 'Video ingestion queued.',
+          progress: 5,
+          video_id: data.video_id,
+        });
+      }
+
+      const streamRes = await fetch(`${API_BASE_URL}/video/jobs/${data.job_id}/stream`, {
+        headers: authHeaders(),
+      });
+      if (!streamRes.ok) {
+        return await handleResponse(streamRes, 'Failed to stream ingestion progress');
+      }
+
+      let finalEvent = null;
+      await consumeSseStream(streamRes, (event) => {
+        finalEvent = event;
+        if (onProgress) onProgress(event);
+      });
+
+      if (!finalEvent || finalEvent.status === 'failed') {
+        throw new Error(finalEvent?.error || finalEvent?.step || 'Failed to process video');
+      }
+
+      return {
+        video_id: finalEvent.video_id || data.video_id,
+        status: 'indexed_successfully',
+        chunks_count: finalEvent.chunks_count,
+        source: finalEvent.source,
+        message: finalEvent.step || 'Video ready for analysis.',
+      };
     } catch (err) {
       if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
         throw new Error('Could not reach backend server. Please verify FastAPI backend (uvicorn) is running.');
@@ -153,34 +226,13 @@ export const api = {
         return await handleResponse(res, 'Error streaming answer');
       }
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder('utf-8');
-      let buffer = '';
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop();
-
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (trimmed.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(trimmed.slice(6));
-              if (data.type === 'token' && onToken) {
-                onToken(data.token);
-              } else if (data.type === 'citations' && onCitations) {
-                onCitations(data.citations);
-              }
-            } catch (err) {
-              console.warn('SSE parse error:', err);
-            }
-          }
+      await consumeSseStream(res, (data) => {
+        if (data.type === 'token' && onToken) {
+          onToken(data.token);
+        } else if (data.type === 'citations' && onCitations) {
+          onCitations(data.citations);
         }
-      }
+      });
     } catch (err) {
       if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
         throw new Error('Backend connection lost. Please verify FastAPI server is running.');

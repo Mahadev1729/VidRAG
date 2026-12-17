@@ -5,6 +5,7 @@ import { api } from '../services/api';
 export default function VideoProcessor({ onVideoProcessed, currentVideoId, isProcessing, setIsProcessing }) {
   const [url, setUrl] = useState('');
   const [statusMessage, setStatusMessage] = useState(null);
+  const [progress, setProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState(null);
 
   const handleSubmit = async (e) => {
@@ -12,16 +13,22 @@ export default function VideoProcessor({ onVideoProcessed, currentVideoId, isPro
     if (!url.trim()) return;
 
     setIsProcessing(true);
-    setStatusMessage('Processing video content...');
+    setStatusMessage('Queuing video...');
+    setProgress(5);
     setErrorMessage(null);
 
     try {
-      const data = await api.processVideo(url, false, 'en');
+      const data = await api.processVideo(url, false, 'en', (evt) => {
+        if (evt.step) setStatusMessage(evt.step);
+        if (typeof evt.progress === 'number') setProgress(evt.progress);
+      });
       setStatusMessage(data.message || 'Video ready for analysis!');
+      setProgress(100);
       onVideoProcessed(data.video_id, url);
     } catch (err) {
       setErrorMessage(err.message || 'Failed to process video.');
       setStatusMessage(null);
+      setProgress(0);
     } finally {
       setIsProcessing(false);
     }
@@ -101,25 +108,33 @@ export default function VideoProcessor({ onVideoProcessed, currentVideoId, isPro
 
         {/* Live Status Indicators */}
         {(statusMessage || errorMessage || currentVideoId) && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.8rem' }}>
-            {statusMessage && !errorMessage && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#818cf8' }}>
-                <CheckCircle2 size={14} />
-                <span>{statusMessage}</span>
-              </div>
-            )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.8rem' }}>
+              {statusMessage && !errorMessage && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#818cf8' }}>
+                  <CheckCircle2 size={14} />
+                  <span>{statusMessage}{isProcessing && progress > 0 ? ` (${progress}%)` : ''}</span>
+                </div>
+              )}
 
-            {errorMessage && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#f87171' }}>
-                <AlertCircle size={14} />
-                <span>{errorMessage}</span>
-              </div>
-            )}
+              {errorMessage && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#f87171' }}>
+                  <AlertCircle size={14} />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
 
-            {currentVideoId && !statusMessage && !errorMessage && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#34d399', marginLeft: 'auto' }}>
-                <CheckCircle2 size={14} />
-                <span>Active: <strong>{currentVideoId}</strong></span>
+              {currentVideoId && !statusMessage && !errorMessage && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#34d399', marginLeft: 'auto' }}>
+                  <CheckCircle2 size={14} />
+                  <span>Active: <strong>{currentVideoId}</strong></span>
+                </div>
+              )}
+            </div>
+
+            {isProcessing && progress > 0 && (
+              <div style={{ width: '100%', height: '4px', borderRadius: '999px', background: 'rgba(255, 255, 255, 0.08)', overflow: 'hidden' }}>
+                <div style={{ width: `${Math.min(100, progress)}%`, height: '100%', background: '#818cf8', transition: 'width 0.3s ease' }} />
               </div>
             )}
           </div>

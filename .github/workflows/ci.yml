@@ -27,7 +27,7 @@ jobs:
       - name: Import reusable modules
         working-directory: ./backend
         run: >-
-          python -c "import chat_history, config;
+          python -c "import chat_history, config, jobs;
           import ingestion.chunker, ingestion.whisper_loader, ingestion.youtube_loader;
           import retrieval.embeddings, retrieval.vector_store;
           import llm.groq_client, llm.rag, llm.summarizer"

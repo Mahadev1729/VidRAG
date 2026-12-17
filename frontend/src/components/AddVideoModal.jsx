@@ -7,6 +7,7 @@ export default function AddVideoModal({ isOpen, onClose, onVideoAdded }) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [previewId, setPreviewId] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
+  const [progress, setProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
 
   // Extract YouTube ID for instant thumbnail preview
@@ -30,22 +31,29 @@ export default function AddVideoModal({ isOpen, onClose, onVideoAdded }) {
     if (!url.trim() || isProcessing) return;
 
     setIsProcessing(true);
-    setStatusMessage('Processing video content...');
+    setStatusMessage('Queuing video...');
+    setProgress(5);
     setErrorMessage('');
 
     try {
-      const data = await api.processVideo(url, false, 'en');
+      const data = await api.processVideo(url, false, 'en', (evt) => {
+        if (evt.step) setStatusMessage(evt.step);
+        if (typeof evt.progress === 'number') setProgress(evt.progress);
+      });
       setStatusMessage(data.message || 'Video ready for analysis!');
+      setProgress(100);
       onVideoAdded(data.video_id, url);
       setTimeout(() => {
         setIsProcessing(false);
         setUrl('');
         setStatusMessage('');
+        setProgress(0);
         onClose();
       }, 700);
     } catch (err) {
       setErrorMessage(err.message || 'Failed to process video.');
       setStatusMessage('');
+      setProgress(0);
       setIsProcessing(false);
     }
   };
@@ -198,7 +206,7 @@ export default function AddVideoModal({ isOpen, onClose, onVideoAdded }) {
               fontSize: '0.82rem',
             }}>
               <CheckCircle2 size={15} />
-              <span>{statusMessage}</span>
+              <span>{statusMessage}{isProcessing && progress > 0 ? ` (${progress}%)` : ''}</span>
             </div>
           )}
 

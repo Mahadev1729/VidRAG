@@ -5,6 +5,7 @@ FastAPI Backend API for YouTube RAG Chatbot.
 Integrates TiDB Cloud Serverless (Vector + Relational), Groq LLM, Whisper, and JWT Auth.
 """
 
+import asyncio
 import json
 import os
 import sys
@@ -14,8 +15,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from typing import Any, Dict, List, Optional
-from fastapi import FastAPI, Depends, HTTPException, status, Request
+from fastapi import BackgroundTasks, FastAPI, Depends, HTTPException, status, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from config import (
@@ -37,7 +39,7 @@ from ingestion.youtube_loader import (
 )
 from ingestion.chunker import create_documents_from_segments
 from retrieval.embeddings import get_embedding_model
-from fastapi.responses import FileResponse, StreamingResponse
+from jobs import create_job, find_active_job, get_job, update_job
 from retrieval.vector_store import (
     store_documents_in_tidb,
     get_vector_store_for_video,
@@ -194,17 +196,91 @@ def get_me(current_user: Dict[str, Any] = Depends(get_current_user)):
 
 # ── Video Processing & Ingestion Endpoint ────────────────────────────────────
 
+def _infer_progress(step_message: str) -> int:
+    """Map ingestion status messages to approximate completion percentages."""
+    lower = step_message.lower()
+    if "downloading" in lower:
+        return 30
+    if "splitting" in lower:
+        return 45
+    if "transcribing" in lower or "whisper" in lower:
+        return 55
+    return 40
+
+
+def _run_ingestion_job(
+    job_id: str,
+    url: str,
+    video_id: str,
+    force_whisper: bool,
+    preferred_language: str,
+) -> None:
+    """Background worker that fetches, chunks, embeds, and indexes a YouTube video."""
+    try:
+        update_job(job_id, status="processing", step="Checking YouTube captions...", progress=15)
+
+        def on_status(msg: str) -> None:
+            update_job(job_id, step=msg, progress=_infer_progress(msg))
+
+        segments, source_used = get_transcript_with_timestamps(
+            url=url,
+            status_callback=on_status,
+            force_whisper=force_whisper,
+            languages=[preferred_language, "en", "hi"],
+        )
+
+        if not segments:
+            update_job(
+                job_id,
+                status="failed",
+                step="No transcript available for this video.",
+                error="No transcript available for this video.",
+            )
+            return
+
+        update_job(job_id, step="Splitting transcript into chunks...", progress=70)
+        chunks = create_documents_from_segments(segments, video_id=video_id)
+        if not chunks:
+            update_job(
+                job_id,
+                status="failed",
+                step="Failed to create transcript chunks.",
+                error="Failed to create transcript chunks.",
+            )
+            return
+
+        update_job(job_id, step=f"Embedding & saving {len(chunks)} chunks to TiDB...", progress=85)
+        store_documents_in_tidb(chunks, video_id=video_id)
+
+        update_job(
+            job_id,
+            status="completed",
+            step=f"Successfully processed {len(chunks)} sections.",
+            progress=100,
+            chunks_count=len(chunks),
+            source=source_used,
+        )
+    except TranscriptError as e:
+        update_job(job_id, status="failed", step=str(e), error=str(e))
+    except Exception as e:
+        update_job(
+            job_id,
+            status="failed",
+            step="Video processing failed.",
+            error=f"Transcription failed: {str(e)}",
+        )
+
+
 @app.post("/api/video/process")
 def process_video(
     req: ProcessVideoRequest,
+    background_tasks: BackgroundTasks,
     current_user: Optional[Dict[str, Any]] = Depends(get_current_user),
 ):
     """
     1. Extract YouTube Video ID
-    2. Check if already indexed in TiDB Vector Store
-    3. If not, fetch transcript segments (via API or Whisper fallback)
-    4. Chunk transcript into timestamped segments
-    5. Embed & index into TiDB Cloud Serverless
+    2. Return immediately if already indexed in TiDB Vector Store
+    3. Otherwise enqueue background ingestion job and return job_id immediately
     """
     try:
         video_id = extract_video_id(req.url)
@@ -227,38 +303,77 @@ def process_video(
             "source": "tidb_cache",
         }
 
-    try:
-        segments, source_used = get_transcript_with_timestamps(
-            url=req.url,
-            force_whisper=req.force_whisper,
-            languages=[req.preferred_language, "en", "hi"],
-        )
-    except TranscriptError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Transcription failed: {str(e)}")
-
-    if not segments:
-        raise HTTPException(
-            status_code=404,
-            detail="No transcript available for this video.",
+    # Reuse active job if the same video is already being processed
+    active_job = find_active_job(video_id)
+    if active_job:
+        return JSONResponse(
+            status_code=status.HTTP_202_ACCEPTED,
+            content={
+                "job_id": active_job["job_id"],
+                "video_id": video_id,
+                "status": active_job["status"],
+                "message": active_job["step"],
+            },
         )
 
-    # Chunk transcript with timestamp metadata
-    chunks = create_documents_from_segments(segments, video_id=video_id)
-    if not chunks:
-        raise HTTPException(status_code=500, detail="Failed to create transcript chunks.")
+    job_id = create_job(video_id)
+    background_tasks.add_task(
+        _run_ingestion_job,
+        job_id,
+        req.url,
+        video_id,
+        req.force_whisper,
+        req.preferred_language,
+    )
 
-    # Store in TiDB Cloud Vector Table
-    store_documents_in_tidb(chunks, video_id=video_id)
+    return JSONResponse(
+        status_code=status.HTTP_202_ACCEPTED,
+        content={
+            "job_id": job_id,
+            "video_id": video_id,
+            "status": "queued",
+            "message": "Video ingestion queued.",
+        },
+    )
 
-    return {
-        "video_id": video_id,
-        "status": "indexed_successfully",
-        "chunks_count": len(chunks),
-        "source": source_used,
-        "message": f"Successfully processed {len(chunks)} sections.",
-    }
+
+@app.get("/api/video/jobs/{job_id}")
+def get_job_status(job_id: str):
+    """Fetch current snapshot of a background ingestion job."""
+    job = get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Ingestion job not found.")
+    return job
+
+
+@app.get("/api/video/jobs/{job_id}/stream")
+async def stream_job_progress(job_id: str, request: Request):
+    """Stream step-by-step video ingestion progress via Server-Sent Events (SSE)."""
+    if not get_job(job_id):
+        raise HTTPException(status_code=404, detail="Ingestion job not found.")
+
+    async def event_generator():
+        last_payload: Optional[str] = None
+        while True:
+            if await request.is_disconnected():
+                break
+
+            job = get_job(job_id)
+            if not job:
+                yield f"data: {json.dumps({'status': 'failed', 'error': 'Ingestion job not found.'})}\n\n"
+                break
+
+            serialized = json.dumps(job)
+            if serialized != last_payload:
+                yield f"data: {serialized}\n\n"
+                last_payload = serialized
+
+            if job["status"] in ("completed", "failed"):
+                break
+
+            await asyncio.sleep(0.35)
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
 
 
 
